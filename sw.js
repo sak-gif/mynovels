@@ -1,11 +1,8 @@
-const CACHE_NAME = 'mynovels-shell-v5';
+const CACHE_NAME = 'overgeared-extractor-v1';
 const APP_SHELL = [
   './index.html',
   './style.css',
-  './app.js',
-  './storage.js',
-  './translator.js',
-  './filter.js',
+  './extract.js',
   './manifest.webmanifest',
   './icon.svg',
 ];

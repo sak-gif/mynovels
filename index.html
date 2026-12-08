@@ -4,232 +4,111 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f6f3ec">
-  <meta name="description" content="قارئ روايات خفيف يترجم الفصول إلى العربية ويفلترها ويعمل دون إنترنت.">
-  <title>Mynovels — روايات مترجمة</title>
+  <meta name="description" content="استخراج نصوص فصول Overgeared إلى ملف جاهز للترجمة بالذكاء الاصطناعي.">
+  <title>Overgeared — استخراج الفصول للذكاء الاصطناعي</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
+  <script>
+    try {
+      const theme = localStorage.getItem('overgeared-theme');
+      if (theme) document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
 </head>
 <body>
   <div id="app">
-    <section id="libraryView" class="view library-view">
+    <section class="view extract-view">
       <header class="app-header">
         <div class="brand">
-          <span class="brand-mark" aria-hidden="true">م</span>
+          <span class="brand-mark" aria-hidden="true">O</span>
           <div>
-            <h1>مكتبتي</h1>
-            <p>روايات مترجمة تعمل دون إنترنت</p>
+            <h1>Overgeared</h1>
+            <p>استخراج نصوص الفصول لملف ذكاء اصطناعي</p>
           </div>
         </div>
         <div class="header-actions">
-          <button id="themeToggle" class="icon-btn" type="button" data-theme-toggle aria-label="تبديل الوضع">☾</button>
-          <button id="openSettingsBtn" class="icon-btn" type="button" aria-label="الإعدادات">⚙</button>
+          <button id="themeToggle" class="icon-btn" type="button" aria-label="تبديل الوضع">☾</button>
         </div>
       </header>
 
-      <main class="library-main">
-        <form id="addNovelForm" class="card add-form" novalidate>
+      <main class="extract-main">
+        <section class="card extract-card">
           <div class="card-heading">
             <div>
-              <h2>إضافة رواية</h2>
-              <p>أدخل اسم الرواية ورابط الفصل الأول فقط.</p>
+              <h2>استخراج نطاق فصول</h2>
+              <p>حدّد البداية وعدد الفصول، وسيُنشأ ملف يحتوي النصوص والبرومبت.</p>
             </div>
-            <span class="badge">Offline-First</span>
+            <span class="badge">FreeWebNovel</span>
           </div>
-          <label class="field">
-            <span>اسم الرواية</span>
-            <input id="novelName" name="name" type="text" autocomplete="off" placeholder="مثال: Overgeared" required>
-          </label>
-          <label class="field">
-            <span>رابط الفصل الأول</span>
-            <input id="novelFirstUrl" name="url" type="text" inputmode="url" autocomplete="off" dir="ltr" placeholder="www.empirenovel.com/novel/overgeared/859" required>
-          </label>
-          <p class="hint">يمكنك لصق الرابط مع أو بدون <code dir="ltr">https://</code>. يُستخرج رقم الفصل من آخر رقم في الرابط، وتُبنى بقية الروابط بتغيير هذا الرقم فقط.</p>
-          <p id="addFormError" class="form-error" role="alert" hidden></p>
-          <button id="addNovelBtn" class="primary-btn full" type="submit">إضافة وفتح الفصل الأول</button>
-        </form>
 
-        <div class="section-heading">
-          <h2>رواياتي</h2>
-          <span id="libraryCount" class="muted"></span>
-        </div>
+          <p class="source-line" dir="ltr">
+            <a href="https://freewebnovel.com/novel/overgeared-novel/chapter-1" target="_blank" rel="noreferrer noopener">freewebnovel.com/novel/overgeared-novel/chapter-1</a>
+          </p>
 
-        <div id="novelList" class="novel-list" aria-live="polite"></div>
-        <div id="libraryEmpty" class="empty-state">
-          <div class="empty-icon" aria-hidden="true">📚</div>
-          <h3>مكتبتك فارغة</h3>
-          <p>أضف رواية من الأعلى. بعد فتح الفصل سيُحفظ النص الأصلي ثم تُضاف الترجمة العربية والفلترة تلقائياً.</p>
-        </div>
-      </main>
-
-      <footer class="library-footer">
-        <button id="exportBtn" class="ghost-btn" type="button">تصدير JSON</button>
-        <button id="importBtn" class="ghost-btn" type="button">استيراد JSON</button>
-        <input id="importFile" type="file" accept="application/json,.json" hidden>
-      </footer>
-    </section>
-
-    <section id="readerView" class="view reader-view hidden">
-      <header id="readerTop" class="reader-top">
-        <button id="backToLibrary" class="icon-btn" type="button" aria-label="العودة إلى المكتبة">→</button>
-        <div class="reader-title">
-          <strong id="readerNovelName">الرواية</strong>
-          <span id="readerChapterLabel">الفصل</span>
-        </div>
-        <div class="header-actions">
-          <button id="readerThemeToggle" class="icon-btn" type="button" data-theme-toggle aria-label="تبديل الوضع">☾</button>
-          <button id="readerSettingsBtn" class="icon-btn" type="button" aria-label="الإعدادات">⚙</button>
-        </div>
-      </header>
-
-      <div class="reader-tools" aria-label="أدوات القراءة">
-        <div class="tool-group">
-          <button id="fontDown" type="button" aria-label="تصغير الخط">A−</button>
-          <span id="fontLabel" class="tool-value">20</span>
-          <button id="fontUp" type="button" aria-label="تكبير الخط">A+</button>
-        </div>
-        <div class="tool-group">
-          <button id="lineDown" type="button" aria-label="تقليل تباعد الأسطر">↕−</button>
-          <span id="lineLabel" class="tool-value">1.9</span>
-          <button id="lineUp" type="button" aria-label="زيادة تباعد الأسطر">↕+</button>
-        </div>
-      </div>
-
-      <div id="chapterStatus" class="chapter-status" role="status" aria-live="polite"></div>
-
-      <main id="readerMain" class="reader-main">
-        <h2 id="chapterTitle" class="chapter-title"></h2>
-        <article id="chapterContent" class="chapter-content" dir="rtl"></article>
-      </main>
-
-      <nav id="readerNav" class="reader-nav" aria-label="التنقل بين الفصول">
-        <button id="prevChapter" class="nav-btn" type="button">
-          <span class="nav-arrow" aria-hidden="true">›</span>
-          <span>الفصل السابق</span>
-        </button>
-        <div class="jump-box">
-          <label for="jumpInput">الانتقال إلى فصل</label>
-          <div class="jump-row">
-            <input id="jumpInput" type="number" inputmode="numeric" min="1" placeholder="رقم">
-            <button id="jumpBtn" type="button">انتقال</button>
+          <div class="range-grid">
+            <label class="field">
+              <span>بداية الفصل</span>
+              <input id="startNumber" type="number" inputmode="numeric" min="1" step="1" value="1" required>
+            </label>
+            <label class="field">
+              <span>عدد الفصول</span>
+              <input id="chapterCount" type="number" inputmode="numeric" min="1" max="100" step="1" value="50" required>
+            </label>
           </div>
-        </div>
-        <button id="nextChapter" class="nav-btn" type="button">
-          <span>الفصل التالي</span>
-          <span class="nav-arrow" aria-hidden="true">‹</span>
-        </button>
-      </nav>
+
+          <p class="hint">يُبنى رابط كل فصل بتغيير آخر رقم في رابط الفصل الأول. الحد الأقصى 100 فصل في المرة الواحدة.</p>
+
+          <div class="extract-actions">
+            <button id="extractBtn" class="primary-btn" type="button">استخراج وتنزيل الملف</button>
+            <button id="cancelBtn" class="ghost-btn hidden" type="button">إيقاف</button>
+          </div>
+
+          <div id="jobStatus" class="job-status" role="status" aria-live="polite">
+            <div class="job-line">
+              <span id="jobText">جاهز للاستخراج</span>
+              <span id="jobCount" class="muted"></span>
+            </div>
+            <progress id="jobProgress" max="100" value="0"></progress>
+          </div>
+
+          <p id="extractError" class="form-error" role="alert" hidden></p>
+        </section>
+
+        <section class="card">
+          <div class="card-heading">
+            <div>
+              <h2>البرومبت المضمّن في الملف</h2>
+              <p>هذه التعليمات ستُرسل مع الفصول إلى الذكاء الاصطناعي.</p>
+            </div>
+          </div>
+          <details class="prompt-details">
+            <summary>عرض البرومبت</summary>
+            <pre id="promptPreview" class="prompt-preview" dir="rtl"></pre>
+          </details>
+        </section>
+
+        <section id="resultCard" class="card result-card hidden">
+          <div class="card-heading">
+            <div>
+              <h2>الملف جاهز</h2>
+              <p id="resultSummary"></p>
+            </div>
+          </div>
+          <div class="extract-actions">
+            <button id="downloadJson" class="primary-btn" type="button">تنزيل JSON</button>
+            <button id="downloadTxt" class="ghost-btn" type="button">تنزيل TXT</button>
+          </div>
+          <div id="chapterResults" class="chapter-results"></div>
+        </section>
+
+        <p class="extract-footnote">
+          الملف مصمم للذكاء الاصطناعي: يحتوي طلباً صارماً بإرجاع JSON مترجم، عنوان عربي لكل فصل، وفلترة مفردات الألوهية إلى «السيد» وصياغاته. إذا كان الملف أكبر من حد النموذج، أرسل الفصول على دفعات.
+        </p>
+      </main>
     </section>
   </div>
 
-  <div id="settingsSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-    <div class="sheet-backdrop" data-close-sheet></div>
-    <div class="sheet-panel">
-      <div class="sheet-head">
-        <h2 id="settingsTitle">الإعدادات</h2>
-        <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="إغلاق">✕</button>
-      </div>
-      <div class="sheet-body">
-        <section class="setting-section">
-          <h3>القراءة والمظهر</h3>
-          <div class="setting-row">
-            <span>الوضع</span>
-            <div class="segmented">
-              <button type="button" data-theme-set="light">نهاري</button>
-              <button type="button" data-theme-set="dark">مظلم</button>
-            </div>
-          </div>
-          <label class="setting-row" for="settingFontSize">
-            <span>حجم الخط <strong id="settingFontSizeVal">20</strong></span>
-            <input id="settingFontSize" type="range" min="14" max="34" step="1" value="20">
-          </label>
-          <label class="setting-row" for="settingLineHeight">
-            <span>تباعد الأسطر <strong id="settingLineHeightVal">1.9</strong></span>
-            <input id="settingLineHeight" type="range" min="1.4" max="2.6" step="0.1" value="1.9">
-          </label>
-          <label class="check-row">
-            <input id="settingAutoTranslate" type="checkbox">
-            <span>ترجمة الفصول تلقائياً عند فتحها</span>
-          </label>
-        </section>
-
-        <section class="setting-section">
-          <h3>الفلترة والاستبدال</h3>
-          <label class="check-row">
-            <input id="settingFilterEnabled" type="checkbox">
-            <span>تفعيل فلترة كلمات «إله» ومشتقاتها بعد الترجمة</span>
-          </label>
-          <div class="field-grid">
-            <label class="field">
-              <span>المفرد</span>
-              <input id="settingSingular" type="text" maxlength="24">
-            </label>
-            <label class="field">
-              <span>الجمع</span>
-              <input id="settingPlural" type="text" maxlength="24">
-            </label>
-            <label class="field">
-              <span>المعنى المجرد</span>
-              <input id="settingAbstract" type="text" maxlength="24">
-            </label>
-          </div>
-          <p class="hint">تُطابق الألف والهمزات والتشكيل تلقائياً. أمثلة: إله، إلهي، إلهنا، آلهة، ألوهية، إلهية.</p>
-          <button id="reapplyFilterBtn" class="ghost-btn full" type="button">إعادة تطبيق الفلترة على كل الفصول</button>
-        </section>
-
-        <section class="setting-section">
-          <h3>الشبكة والترجمة</h3>
-          <label class="field">
-            <span>طريقة جلب صفحات الفصول</span>
-            <select id="settingFetchMode">
-              <option value="auto">تلقائي: مباشر ثم وسيط CORS</option>
-              <option value="direct">مباشر فقط</option>
-              <option value="proxy">وسيط CORS فقط</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>قالب وسيط CORS</span>
-            <input id="settingProxy" type="text" dir="ltr" placeholder="https://api.allorigins.win/raw?url={url}">
-          </label>
-          <p class="hint">استخدم <code dir="ltr">{url}</code> مكان الرابط. يمكنك تشغيل الوسيط المحلي المرفق: <code dir="ltr">http://localhost:8080/proxy?url={url}</code></p>
-          <label class="field">
-            <span>مزود الترجمة</span>
-            <select id="settingProvider">
-              <option value="auto">تلقائي: Google ثم MyMemory</option>
-              <option value="google">Google Translate</option>
-              <option value="mymemory">MyMemory</option>
-              <option value="libre">LibreTranslate مخصص</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>رابط LibreTranslate</span>
-            <input id="settingLibre" type="url" dir="ltr" placeholder="https://libretranslate.example.com">
-          </label>
-          <label class="field">
-            <span>مفتاح LibreTranslate (اختياري)</span>
-            <input id="settingLibreKey" type="password" dir="ltr" autocomplete="off">
-          </label>
-          <p class="hint">الترجمة تُنفَّذ على دفعات صغيرة وتُحفظ أولاً بأول. الفصول المترجمة تبقى عربية عند انقطاع الإنترنت.</p>
-        </section>
-
-        <section class="setting-section">
-          <h3>البيانات</h3>
-          <div class="button-row">
-            <button id="clearDataBtn" class="ghost-btn danger" type="button">مسح كل البيانات</button>
-          </div>
-          <p class="hint">النسخة الاحتياطية JSON تضم الروايات والفصول والنصوص الأصلية والمترجمة والمفلترة والإعدادات.</p>
-        </section>
-      </div>
-    </div>
-  </div>
-
-  <div id="loadingOverlay" class="loading-overlay hidden" aria-hidden="true">
-    <div class="spinner" aria-hidden="true"></div>
-    <p id="loadingText">جارٍ العمل…</p>
-  </div>
-
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./extract.js"></script>
 </body>
 </html>
