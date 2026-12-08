@@ -1,0 +1,21 @@
+{
+  "name": "Mynovels — روايات مترجمة",
+  "short_name": "Mynovels",
+  "description": "قارئ روايات خفيف يترجم الفصول إلى العربية ويفلترها ويعمل دون إنترنت.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0c1117",
+  "theme_color": "#0c1117",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
